@@ -14,6 +14,14 @@ const navItems = [
   { name: "Settings", href: "/admin/settings", icon: "M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" },
 ];
 
+/** The login cookie is server-only, so only the server can remove it (and it also revokes the session). */
+export async function logoutAdmin() {
+  try {
+    await fetch("/api/auth/logout", { method: "POST" });
+  } catch { /* offline: still leave the page */ }
+  window.location.assign("/login"); // a full reload: nothing of this session stays in memory
+}
+
 export function AdminSidebar() {
   const pathname = usePathname();
 
@@ -50,10 +58,7 @@ export function AdminSidebar() {
       </nav>
 
       <div className="p-4 border-t border-zinc-200 dark:border-zinc-800">
-        <Button variant="ghost" className="w-full justify-start text-zinc-500" onClick={() => {
-          document.cookie = "auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT";
-          window.location.href = "/login";
-        }}>
+        <Button variant="ghost" className="w-full justify-start text-zinc-500" onClick={logoutAdmin}>
           <div className="flex items-center gap-3 w-full">
             <div className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-900 dark:text-zinc-100 font-bold shrink-0">
               A

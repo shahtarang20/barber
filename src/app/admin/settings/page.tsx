@@ -97,8 +97,7 @@ export default function AdminSettingsPage() {
       if (data.success) {
         toast.add({ title: "Success", description: "Password changed. Please log in again.", type: "success" });
         setTimeout(() => {
-          document.cookie = "auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT";
-          router.push("/login");
+          fetch("/api/auth/logout", { method: "POST" }).finally(() => window.location.assign("/login"));
         }, 1500);
       } else {
         toast.add({ title: "Error", description: data.error?.message || "Failed to change password", type: "error" });

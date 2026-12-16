@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, Store, Building2, CalendarDays, Settings, Database, CreditCard } from "lucide-react";
+import { logoutAdmin } from "./AdminSidebar";
+import { LogOut, LayoutGrid, Store, Building2, CalendarDays, Settings, Database, CreditCard } from "lucide-react";
 
 export function AdminMobileNav() {
   const pathname = usePathname();
@@ -23,6 +24,9 @@ export function AdminMobileNav() {
         <h1 className="font-bold text-lg text-zinc-900 dark:text-zinc-50 tracking-tight">
           Barber<span className="text-zinc-500 font-light">Admin</span>
         </h1>
+        <button type="button" onClick={logoutAdmin} className="flex items-center gap-1.5 text-sm text-zinc-500 hover:text-red-600">
+          <LogOut className="w-4 h-4" /> Logout
+        </button>
       </div>
 
       <div className="md:hidden fixed bottom-0 left-0 right-0 border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 z-50 px-1 pb-safe">
