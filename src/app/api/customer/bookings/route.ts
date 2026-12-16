@@ -7,10 +7,10 @@ import { Customer } from "@/models/Customer";
 import { User } from "@/models/User";
 import { Shop } from "@/models/Shop";
 import { Payment } from "@/models/Payment";
-import { minutesUntilSlot } from "@/lib/istTime";
+import { minutesUntilSlot, minutesUntilSlotEnd } from "@/lib/istTime";
 import { CANCEL_CUTOFF_MINUTES } from "@/lib/cancelRules";
 
-type B = { _id: mongoose.Types.ObjectId; bookingNumber: string; barberId: mongoose.Types.ObjectId; viaShopId?: mongoose.Types.ObjectId; date: string; startTime: string; status: string; serviceNameSnapshot?: string; servicePriceSnapshot?: number };
+type B = { _id: mongoose.Types.ObjectId; bookingNumber: string; barberId: mongoose.Types.ObjectId; viaShopId?: mongoose.Types.ObjectId; date: string; startTime: string; endTime?: string; status: string; serviceNameSnapshot?: string; servicePriceSnapshot?: number };
 
 /** Every booking made with the logged-in customer's verified phone number, at any shop. */
 export async function GET() {
@@ -23,7 +23,7 @@ export async function GET() {
     if (!customerIds.length) return NextResponse.json({ success: true, data: [] }, { headers: { "Cache-Control": "private, no-store" } });
 
     const bookings = await Booking.find({ customerId: { $in: customerIds.map((c) => c._id) } })
-      .select("bookingNumber barberId viaShopId date startTime status serviceNameSnapshot servicePriceSnapshot")
+      .select("bookingNumber barberId viaShopId date startTime endTime status serviceNameSnapshot servicePriceSnapshot")
       .sort({ date: -1, startMinutes: -1 })
       .limit(100)
       .lean<B[]>();
@@ -56,6 +56,8 @@ export async function GET() {
         href: place ? `/${shop ? "s" : "b"}/${place.slug}` : "",
         /** null = paid at the shop; otherwise paid online, with the refund state ("NONE" = not refunded). */
         paidOnline: paidBy.has(String(b._id)) ? paidBy.get(String(b._id)) : null,
+        /** The appointment is over (a confirmed booking the owner has not marked done yet still belongs under "Past"). */
+        isPast: minutesUntilSlotEnd(b.date, b.endTime || b.startTime) < 0,
         canCancel: b.status === "CONFIRMED" && minutesUntilSlot(b.date, b.startTime) >= CANCEL_CUTOFF_MINUTES,
       };
     });

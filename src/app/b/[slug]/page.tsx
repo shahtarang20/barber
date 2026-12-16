@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { useTranslation } from "@/lib/i18n";
 import { useDateFormat } from "@/lib/dateLocale";
 import { LanguageSelector } from "@/components/LanguageSelector";
+import { BackToExplore } from "@/components/explore/BackToExplore";
 import { TemplateHero } from "@/components/catalogue/templates/Hero";
 import { usePageScope } from "@/components/catalogue/templates/TemplateScope";
 import useSWR from "swr";
@@ -302,6 +303,7 @@ export default function BarberBookingPage() {
           {bookingSuccess.loyalty && <LoyaltyCardPublic loyalty={bookingSuccess.loyalty} />}
           <InstallCard appName={barber?.name || "BarberSaaS"} />
           <Button className="w-full h-12" onClick={() => window.location.reload()}>{t('done')}</Button>
+          <BackToExplore variant="inline" />
         </div>
       </div>
     );
@@ -312,6 +314,7 @@ export default function BarberBookingPage() {
 
   return (
     <div className="tp-page">
+      <BackToExplore />
       {/* Barber header, in this barber's page style */}
       <TemplateHero name={barber?.name || t("loading")} subtitle={barber?.bio || t("profBioDefault")} branding={cat.catalogue?.branding ?? (pageScope.enabled ? pageScope.branding : null)} compact={shownView !== "catalogue"}>
         <LanguageSelector />

@@ -158,3 +158,21 @@ html:not(.hydrated) select {
 @media (prefers-reduced-motion: reduce) {
   html:not(.hydrated)::before { animation: none; }
 }
+
+
+/* Customer app (/explore): midnight + gold look, matching the booking pages. */
+.ex-serif { font-family: var(--ex-serif), Georgia, "Times New Roman", serif; letter-spacing: -0.01em; }
+.ex-gold-text { background: linear-gradient(120deg, #f3dfb0 0%, #d4af6a 45%, #b88a3e 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ex-gold-btn { background: linear-gradient(135deg, #f1d9a0 0%, #d4af6a 50%, #b8893c 100%); color: #1a1208; box-shadow: 0 8px 24px -10px rgba(212,175,106,.55), inset 0 1px 0 rgba(255,255,255,.35); }
+.ex-gold-btn:hover { filter: brightness(1.06); }
+.ex-gold-btn:active { transform: translateY(1px); }
+.ex-glass { background: linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.025)); border: 1px solid rgba(255,255,255,.09); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.ex-noscroll { scrollbar-width: none; }
+.ex-noscroll::-webkit-scrollbar { display: none; }
+@keyframes ex-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.ex-rise { animation: ex-rise .5s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes ex-shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.ex-skel { background: linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.1) 50%, rgba(255,255,255,.04) 75%); background-size: 200% 100%; animation: ex-shimmer 1.4s linear infinite; }
+@keyframes ex-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(212,175,106,.45); } 50% { box-shadow: 0 0 0 8px rgba(212,175,106,0); } }
+.ex-pulse { animation: ex-pulse 2.2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ex-rise, .ex-skel, .ex-pulse { animation: none; } }
