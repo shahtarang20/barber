@@ -58,5 +58,5 @@ Full steps are in `MARKETPLACE_AND_ANDROID.md` ("Before going live"). In short:
 - [ ] (you) Razorpay account with **Route** enabled; test-mode keys first, then live keys. Webhook to `https://yourdomain.com/api/webhooks/razorpay` (events `payment.captured`, `order.paid`, `refund.processed`).
 - [ ] (you) SMS provider (MSG91) with a DLT-approved OTP template; set `SMS_PROVIDER=msg91`.
 - [ ] (you) `ANDROID_APPS` set to each app's package name and Play-signing SHA-256 fingerprint, so `/.well-known/assetlinks.json` is right.
-- [ ] (you) Redeploy so `vercel.json`'s 5-minute payments job (`/api/cron/payments`) runs (needs the Vercel Pro plan).
+- [ ] (you) Vercel Hobby only runs daily jobs, so payments housekeeping runs with the daily job and when slots are viewed; on Pro you may add the 5-minute `/api/cron/payments` job (see the guide). Move to Pro before taking real money.
 

@@ -6,6 +6,7 @@ import { Slot } from "@/models/Slot";
 import { sortByStartTime } from "@/lib/timeSort";
 import { memo } from "@/lib/memo";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
+import { sweepStaleSoon } from "@/lib/payments";
 import { admitVisitor } from "@/lib/visitorLimit";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     }
 
     await connectToDatabase();
+    await sweepStaleSoon(); // frees seats held by payments nobody finished
     const { slug } = await params;
 
     const { searchParams } = new URL(req.url);

@@ -15,6 +15,7 @@ import { getTodayISTString } from "@/lib/istTime";
 import { parseDateOnly } from "@/lib/timeSort";
 import { cleanupMedia } from "@/lib/mediaService";
 import { sendPlanReminders } from "@/lib/planReminders";
+import { sweepPayments } from "@/lib/payments";
 
 export const maxDuration = 60;
 
@@ -45,6 +46,8 @@ export async function GET(req: Request) {
   const started = Date.now();
   try {
     await connectToDatabase();
+    // Online payments housekeeping: abandoned seats, paid-but-unbooked refunds, failed refunds retried. Never lets a problem here stop the day's job.
+    await sweepPayments().catch((e) => console.error("Payments sweep failed:", e));
     const today = getTodayISTString();
 
     // A new IST day starts a fresh run.

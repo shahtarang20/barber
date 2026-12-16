@@ -24,9 +24,9 @@ The owner app and every existing booking link are unchanged; everything here is 
 ### How a payment flows (and why it is safe)
 1. Customer taps Pay → server **holds the seat** (10 minutes) and creates a Razorpay order that carries the split. Nothing is booked yet.
 2. Razorpay window → customer pays. Browser reports back (`/api/customer/payments/verify`: signature + the gateway is asked directly for amount/state) **and** Razorpay calls the webhook. Whichever arrives first creates the booking; the other is a no-op (atomic, tested with 8 simultaneous calls → one booking).
-3. Closed the window → the seat is released at once. Never paid → freed within 5 minutes by the cron job.
+3. Closed the window → the seat is released at once. Never paid → freed as soon as anyone views that barber's slots again (and by the daily job).
 4. Paid after the hold expired → the seat is re-taken if still free, otherwise the customer is **refunded in full** automatically.
-5. A paid payment whose booking never got created (crash) is refunded by the cron job. A refund that fails is retried every 5 minutes.
+5. A paid payment whose booking never got created (crash) is refunded by the daily job. A refund that fails is retried by the daily job (or the 5-minute job on Pro).
 
 ## 2. Before going live (your tasks)
 
@@ -36,7 +36,7 @@ The owner app and every existing booking link are unchanged; everything here is 
 3. Dashboard → Webhooks: URL `https://yourdomain.com/api/webhooks/razorpay`, secret = `RAZORPAY_WEBHOOK_SECRET`, events **payment.captured, order.paid, refund.processed**. Keep **auto-capture** on.
 4. For each shop: Route → Linked accounts → create it and finish KYC in Razorpay. Then `/admin/payments` → paste the `acc_…` id, set **Active**. The shop can now switch "Accept online payments" on.
 5. **Do one real test-mode payment end to end, and one refund, before using live keys.** (The code was tested against a stand-in for Razorpay, not the real service. The two calls to check are the order with `transfers` and the refund with `reverse_all`.)
-6. `vercel.json` runs `/api/cron/payments` every 5 minutes; that needs the Vercel **Pro** plan (Hobby allows daily jobs only). Without it, abandoned seats are freed only when someone books the same slot.
+6. **Vercel plan:** the Hobby plan only allows cron jobs once a day and is for non-commercial use. Abandoned payment seats are therefore freed whenever customers view slots (and by the daily job, which also refunds paid-but-unbooked payments and retries failed refunds). `/api/cron/payments` exists for a more frequent trigger: on **Vercel Pro** add `{ "path": "/api/cron/payments", "schedule": "*/5 * * * *" }` to `vercel.json`, or call it from any free scheduler with the header `Authorization: Bearer $CRON_SECRET`. Once you take real money, move to Pro (Hobby terms exclude commercial use).
 
 **SMS login codes**
 1. Register with an SMS provider (MSG91) and get an OTP template approved under **DLT** (TRAI rule for India). 

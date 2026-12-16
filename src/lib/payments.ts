@@ -228,6 +228,18 @@ export async function expireStale(opts: { slotId?: unknown } = {}): Promise<numb
   return n;
 }
 
+let lastLazySweep = 0;
+/**
+ * Gives back abandoned payment seats whenever customers look at slots (at most once every 15 s per server). This is what keeps
+ * seats from staying blocked on plans that cannot run a job every few minutes; one small indexed query, nothing when there are none.
+ */
+export async function sweepStaleSoon(): Promise<void> {
+  const now = Date.now();
+  if (now - lastLazySweep < 15_000) return;
+  lastLazySweep = now;
+  try { await expireStale(); } catch (err) { console.error("Lazy payment sweep failed:", err); }
+}
+
 /**
  * Housekeeping for the cron job: (1) abandoned payments, (2) payments marked PAID whose booking never got made (a crash between the
  * two steps) are refunded, (3) refunds that failed are tried again.

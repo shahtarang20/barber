@@ -6,6 +6,7 @@ import { sortByStartTime } from "@/lib/timeSort";
 import { admitVisitor } from "@/lib/visitorLimit";
 import { memo } from "@/lib/memo";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
+import { sweepStaleSoon } from "@/lib/payments";
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
       return NextResponse.json({ success: false, error: { message: "Too many requests. Please try again shortly." } }, { status: 429 });
     }
     await connectToDatabase();
+    await sweepStaleSoon(); // frees seats held by payments nobody finished
     
     const resolvedParams = await params;
     const slug = resolvedParams.slug;
