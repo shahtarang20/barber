@@ -838,7 +838,31 @@ const hi: Record<string, string> = {
   svcSaveChanges: "बदलाव सेव करें",
   dashNoticeTitle: "सूचना",
   dashWaOnlyFirst: "पॉप-अप ब्लॉक से बचने के लिए केवल पहले ग्राहक ({name}) को WhatsApp पर अपने-आप संदेश भेजा गया। बाकी को खुद संदेश भेजें।",
-  dashSaveCapacity: "क्षमता सहेजें"
+  dashSaveCapacity: "क्षमता सहेजें",
+  exTitle: "आपके पास के नाई",
+  exSub: "अपने पास का नाई या सैलून ढूँढें और कुछ ही टैप में समय बुक करें।",
+  exUseLocation: "मेरी लोकेशन इस्तेमाल करें",
+  exLocating: "आपकी लोकेशन खोज रहे हैं…",
+  exBrowseAll: "सभी दुकानें देखें",
+  exNearYou: "सबसे पास वाले पहले",
+  exSearchPh: "दुकान के नाम या इलाके से खोजें",
+  exNone: "कोई दुकान नहीं मिली। दूरी बढ़ाएँ या सभी दुकानें देखें।",
+  exMore: "और दिखाएँ",
+  exBook: "बुक करें",
+  exDirections: "रास्ता",
+  exAccount: "मेरी बुकिंग",
+  exLoginTitle: "लॉग इन करें",
+  exLoginSub: "अपना मोबाइल नंबर डालें। हम आपको 6 अंकों का कोड भेजेंगे।",
+  exMobile: "मोबाइल नंबर",
+  exSendCode: "कोड भेजें",
+  exCode: "6 अंकों का कोड",
+  exVerify: "जाँचें और लॉग इन करें",
+  exLogout: "लॉग आउट",
+  exUpcoming: "आने वाली",
+  exPast: "पुरानी",
+  exCancel: "रद्द करें",
+  exBookAgain: "फिर से बुक करें"
 };
+
 
 export default hi;

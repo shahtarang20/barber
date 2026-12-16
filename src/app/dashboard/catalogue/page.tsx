@@ -6,6 +6,8 @@ import { ArrowDown, ArrowLeft, ArrowUp, Copy, ExternalLink, Pencil, Plus, Share2
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { BrandingForm } from "@/components/catalogue/owner/BrandingForm";
+import { ListingCard } from "@/components/catalogue/owner/ListingCard";
+import { PaymentsCard } from "@/components/catalogue/owner/PaymentsCard";
 import { LoyaltyForm } from "@/components/catalogue/owner/LoyaltyForm";
 import { LoyaltyRewards } from "@/components/catalogue/owner/LoyaltyRewards";
 import { WheelForm } from "@/components/catalogue/owner/WheelForm";
@@ -205,6 +207,13 @@ export default function CatalogueManagerPage() {
             <h2 id="brand-heading" className="mb-4 text-lg font-semibold">{t("ownBranding")}</h2>
             <BrandingForm shopName={scope === "shop" && shop ? shop.name : mine?.name || ""} key={`${scope}-${data.settings.accent}-${data.settings.logoUrl ?? ""}-${data.settings.coverUrl ?? ""}`} scope={scope} settings={data.settings} onSaved={() => settings.mutate()} />
           </section>
+
+          <section className={card} aria-labelledby="listing-heading">
+            <h2 id="listing-heading" className="mb-4 text-lg font-semibold">{t("lstTitle")}</h2>
+            <ListingCard scope={scope} />
+          </section>
+
+          <PaymentsCard scope={scope} className={card} />
 
           <section className={`${card} space-y-4`} aria-labelledby="loyalty-heading">
             <h2 id="loyalty-heading" className="text-lg font-semibold">{t("ownLoyalty")}</h2>

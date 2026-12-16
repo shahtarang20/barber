@@ -13,7 +13,7 @@ Companion files in the same folder:
 
 ## 1. What the product is
 
-A booking system for **village and city barbers in India**. It is not a marketplace: there is no search, map or discovery.
+A booking system for **village and city barbers in India**. The owner app and each shop's booking link work as before (no search, no map). On top of that sits an **optional customer app** (`/explore`): customers find listed shops near them and can pay online, with the platform keeping a commission. See `MARKETPLACE_AND_ANDROID.md`.
 
 1. A barber signs up with a name, **a mobile number** and a password (email is optional) and gets a **Barber Code** (`b001`, `b002`…) and a personal booking link `/b/<slug>`.
 2. The app generates appointment slots from the barber's working hours.
@@ -34,7 +34,7 @@ Launch plan: 25 shops × 3 barbers = 75 barbers, about 200 customers each, mostl
 ### Rules decided by the owner
 - **One phone number may book several seats of the same slot.** A father brings two children on his number. This is intended, not a bug. Do not add a duplicate block.
 - India only. All times are IST (UTC+5:30, no daylight saving).
-- No automatic SMS/WhatsApp to customers (no paid provider). Reminders are one tap per customer.
+- No automatic SMS/WhatsApp to customers (no paid provider). Reminders are one tap per customer. (The only SMS the app sends is the customer app's login code, and only when `SMS_PROVIDER` is set.)
 
 ---
 
@@ -110,6 +110,12 @@ Set them in `.env.local` for development and in Vercel → Settings → Environm
 | `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` | Optional | Rate limiting and cache. Also accepted: `UPSTASH_REDIS_REST_REDIS_URL/TOKEN`, `KV_REST_API_URL/TOKEN` (Vercel's names). |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Optional | Phone notifications for barbers |
 | `VAPID_SUBJECT` | Optional | `mailto:you@example.com`, sent with notifications |
+| `SMS_PROVIDER`, `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID` | Customer app | Login codes by SMS (`msg91`; `console` prints the code in the log and is refused in production) |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Customer app payments | Online payments with automatic split (Razorpay Route). All three must be set or online payment stays off. |
+| `PLATFORM_FEE_PERCENT` | Optional | Platform commission, default `3` |
+| `GATEWAY_FEE_BORNE_BY` | Optional | `platform` (default) or `shop`: who pays Razorpay's own fee |
+| `ANDROID_APPS` | Play Store apps | `com.pkg.one=SHA256FP;com.pkg.two=SHA256FP`, served as `/.well-known/assetlinks.json` |
+| `RAZORPAY_API_BASE` | Tests only | Point the gateway client at a fake server |
 | `SLOT_WINDOW_DAYS` | Optional | How many days ahead slots exist (7–90, default 30) |
 | `CRON_BATCH`, `CRON_CONCURRENCY`, `CRON_TIME_BUDGET_MS` | Optional | Tuning for the daily job on big fleets (defaults: 50 barbers per batch, 10 at a time, 45 s). See `GROWTH.md` section 3b. |
 
@@ -436,7 +442,7 @@ A service and hairstyle catalogue beside online booking. Booking links keep work
 
 ### Plans, payments and renewals (Phase 3)
 
-Money is collected **outside the app** (cash, UPI, bank); the admin records it and the app tracks what it buys. The app never holds customer or barber money.
+Money for **plans** (Premium/Business) is collected **outside the app** (cash, UPI, bank); the admin records it and the app tracks what it buys. The app never holds customer or barber money. (Customer payments for bookings are a separate, optional feature: see `MARKETPLACE_AND_ANDROID.md`. There Razorpay splits the money; the app still never holds it.)
 
 | Part | How it works |
 |---|---|

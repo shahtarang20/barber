@@ -25,6 +25,9 @@ import { TemplateHero } from "@/components/catalogue/templates/Hero";
 import { usePageScope } from "@/components/catalogue/templates/TemplateScope";
 import useSWR from "swr";
 import { saveLastBooking } from "@/lib/lastBooking";
+import { payForBooking } from "@/lib/payOnline";
+import { usePayMode } from "@/lib/usePayMode";
+import { PayOnlineBox } from "@/components/catalogue/PayOnlineBox";
 
 const fetcher = (url: string) => fetch(url).then(res => res.json());
 
@@ -52,6 +55,7 @@ interface BookingSuccessView {
   wheel?: { segments: { label: string; win: boolean }[]; winningIndex: number; won: boolean; rewardLabel: string | null } | null;
   birthday?: boolean;
   membership?: { planName: string; remaining: number } | null;
+  paidOnline?: boolean;
 }
 
 export default function BarberBookingPage() {
@@ -64,6 +68,9 @@ export default function BarberBookingPage() {
   const cat = useCatalogueView("barber", typeof slug === "string" ? slug : undefined);
   // While the catalogue is still loading, draw what the address asked for (header, switch, skeleton) so nothing jumps when it arrives.
   const shownView = cat.catalogue ? cat.view : cat.loading && pageScope.enabled ? cat.intendedView : "booking";
+  // Online payment is offered only for a fixed-price catalogue service, when this barber has it switched on.
+  const payService = cat.selectedService && cat.selectedService.priceType === "FIXED_PRICE" && (cat.selectedService.finalPrice ?? 0) > 0 ? cat.selectedService : null;
+  const pay = usePayMode(!!cat.catalogue?.onlinePay && !!payService);
   
   const [selectedDate, setSelectedDate] = useState<Date>(() => parseDateOnly(getTodayISTString()));
   const formattedDate = format(selectedDate, "yyyy-MM-dd");
@@ -108,6 +115,22 @@ export default function BarberBookingPage() {
     const name = (formData.get("name") as string) || "";
     const phone = (formData.get("phone") as string) || "";
     const birthday = (formData.get("birthday") as string) || "";
+
+    // Paying online: the phone is the verified one from the login, the booking is made once the payment is confirmed.
+    if (pay.online && payService && !selectedSlot.isWaitlist) {
+      if (name.trim().length < 2) { setFieldErrors({ name: t("nameRequired") }); (e.currentTarget.elements.namedItem("name") as HTMLInputElement | null)?.focus(); return; }
+      if (!pay.me) { setBookingError(t("payLoginFirst")); return; }
+      setFieldErrors({}); setBookingLoading(true);
+      const r = await payForBooking({ slotId: selectedSlot._id, serviceId: payService.id, name: name.trim(), brandColor: cat.catalogue?.branding.brandColor || undefined });
+      setBookingLoading(false);
+      if (r.kind === "confirmed") {
+        saveLastBooking({ id: r.booking.bookingNumber, date: r.booking.date, time: r.booking.startTime, barber: barber?.name });
+        setBookingSuccess({ bookingNumber: r.booking.bookingNumber, date: r.booking.date, startTime: r.booking.startTime, customerName: name.trim(), serviceName: r.serviceName, servicePrice: r.amountPaise / 100, paidOnline: true });
+      } else if (r.kind === "dismissed") setBookingError(t("payCancelled"));
+      else if (r.kind === "refunded") { setBookingError(r.message); mutateSlots(); }
+      else { setBookingError(r.code === "SLOT_ALREADY_BOOKED" ? t("err_SLOT_UNAVAILABLE") : r.code === "LOGIN_REQUIRED" ? t("payLoginFirst") : r.message); if (r.code === "SLOT_ALREADY_BOOKED") mutateSlots(); }
+      return;
+    }
 
     // Say exactly what is missing, next to the field, in the customer's language (not the browser's pop-up).
     const digits = phone.replace(/\D/g, "");
@@ -265,7 +288,7 @@ export default function BarberBookingPage() {
                   {typeof bookingSuccess.servicePrice === "number" && (
                     <>
                       <div className="text-zinc-500">{t('catYourPrice')}</div>
-                      <div className="font-medium text-right min-w-0 break-words">₹{new Intl.NumberFormat("en-IN").format(bookingSuccess.servicePrice)}</div>
+                      <div className="font-medium text-right min-w-0 break-words">₹{new Intl.NumberFormat("en-IN").format(bookingSuccess.servicePrice)}{bookingSuccess.paidOnline ? ` · ${t("payPaid")}` : ""}</div>
                     </>
                   )}
                 </>
@@ -428,8 +451,12 @@ export default function BarberBookingPage() {
                 <Input id="birthday" name="birthday" type="date" autoComplete="bday" className="h-12 text-base" />
               </div>
 
-              <Button type="submit" className="w-full h-12 text-base mt-4" disabled={bookingLoading || !hydrated}>
-                {bookingLoading ? t('loading') : selectedSlot.isWaitlist ? t('joinWaitlist') : t('confirmBooking')}
+              {payService && !selectedSlot.isWaitlist && cat.catalogue?.onlinePay && (
+                <PayOnlineBox price={payService.finalPrice ?? 0} mode={pay.mode} onMode={pay.setMode} me={pay.me} checked={pay.checked} onLoggedIn={pay.refresh} />
+              )}
+
+              <Button type="submit" className="w-full h-12 text-base mt-4" disabled={bookingLoading || !hydrated || (pay.online && !selectedSlot.isWaitlist && !pay.me)}>
+                {bookingLoading ? t('loading') : selectedSlot.isWaitlist ? t('joinWaitlist') : pay.online ? t('payPay') : t('confirmBooking')}
               </Button>
             </form>
           </div>

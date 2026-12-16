@@ -24,7 +24,9 @@ const r2Endpoint = originOf(process.env.R2_ENDPOINT);
 // Everything else is locked down: no plugins, no framing, no foreign form posts, connections only to known services.
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
+  // Razorpay's payment window (customer app online payments): its script, its frames and its API.
+  `script-src 'self' 'unsafe-inline' https://checkout.razorpay.com${isProd ? "" : " 'unsafe-eval'"}`,
+  "frame-src https://api.razorpay.com https://checkout.razorpay.com",
   "style-src 'self' 'unsafe-inline'",
   // Barbers may paste any https picture/video address into the catalogue, so https: is allowed for media.
   "img-src 'self' data: blob: https:",
@@ -32,14 +34,14 @@ const csp = [
   "font-src 'self' data:",
   // Pusher (live refresh), R2 (direct video upload), QR image download, same-origin API. FCM/web-push is sent by
   // the server and delivered by the browser's push service, so it needs no connect-src entry.
-  ["connect-src 'self'", "https://*.pusher.com", "wss://*.pusher.com", "https://*.r2.cloudflarestorage.com", r2Public, r2Endpoint]
+  ["connect-src 'self'", "https://*.pusher.com", "wss://*.pusher.com", "https://api.razorpay.com", "https://lumberjack.razorpay.com", "https://checkout.razorpay.com", "https://*.r2.cloudflarestorage.com", r2Public, r2Endpoint]
     .filter(Boolean)
     .join(" "),
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  "form-action 'self' https://api.razorpay.com",
   "frame-ancestors 'none'",
   ...(isProd ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
@@ -48,7 +50,7 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
+  { key: "Permissions-Policy", value: 'camera=(), microphone=(), geolocation=(self), payment=(self "https://checkout.razorpay.com" "https://api.razorpay.com"), usb=(), interest-cohort=()' },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "X-DNS-Prefetch-Control", value: "on" },
   ...(isProd

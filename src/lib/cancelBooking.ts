@@ -1,6 +1,7 @@
 import { Booking } from "@/models/Booking";
 import { Slot } from "@/models/Slot";
 import { holdSeatForWaitlist, HOLD_MINUTES } from "@/lib/waitlistHold";
+import { refundForBooking } from "@/lib/paymentRefunds";
 
 /**
  * The one place a booking gets cancelled and its slot freed — used by both the
@@ -19,6 +20,8 @@ export async function cancelBookingAndFreeSlot(bookingId: string) {
   if (!booking) return null;
 
   const { waitlist, slotTime, holdMinutes } = await freeSlotSeat(booking.slotId, booking.startTime);
+  // A booking paid online is refunded in full on every cancellation (customer's or shop's). Does nothing for an ordinary booking.
+  await refundForBooking(booking._id, "Booking cancelled");
   return { booking, waitlist, slotTime, holdMinutes };
 }
 

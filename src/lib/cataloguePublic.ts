@@ -51,6 +51,8 @@ export interface PublicCatalogue {
   categories: PublicCategory[];
   /** Offers that are on today (shown as a strip above the services). */
   offers: PublicOffer[];
+  /** The owner takes online payment (set by the public routes, never cached with the catalogue itself). */
+  onlinePay?: boolean;
 }
 
 const EMPTY_BRANDING = { logoUrl: "", coverUrl: "", intro: "", address: "", mapUrl: "", phone: "", whatsapp: "", instagram: "", facebook: "", accent: "indigo", layout: "grid", imageRatio: "portrait", brandColor: "" };

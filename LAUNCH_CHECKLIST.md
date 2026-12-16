@@ -52,3 +52,11 @@ Full list and meaning: README.md -> Environment variables.
 ## 8. Ongoing
 - Weekly: Vercel usage, Upstash usage, Atlas storage and backup (admin Growth panel has the buttons).
 - `npm audit --omit=dev` monthly; update Next.js patch versions after reading the release notes.
+
+## Customer app, online payments and Play Store (optional)
+Full steps are in `MARKETPLACE_AND_ANDROID.md` ("Before going live"). In short:
+- [ ] (you) Razorpay account with **Route** enabled; test-mode keys first, then live keys. Webhook to `https://yourdomain.com/api/webhooks/razorpay` (events `payment.captured`, `order.paid`, `refund.processed`).
+- [ ] (you) SMS provider (MSG91) with a DLT-approved OTP template; set `SMS_PROVIDER=msg91`.
+- [ ] (you) `ANDROID_APPS` set to each app's package name and Play-signing SHA-256 fingerprint, so `/.well-known/assetlinks.json` is right.
+- [ ] (you) Redeploy so `vercel.json`'s 5-minute payments job (`/api/cron/payments`) runs (needs the Vercel Pro plan).
+

@@ -28,6 +28,8 @@ const GROUPS: Group[] = [
   },
   { name: "Pusher (live refresh)", level: "optional", vars: ["PUSHER_APP_ID", "PUSHER_KEY", "PUSHER_SECRET", "NEXT_PUBLIC_PUSHER_KEY", "NEXT_PUBLIC_PUSHER_CLUSTER"], whenMissing: "pages refresh only on reload / polling" },
   { name: "Web push (VAPID)", level: "optional", vars: ["NEXT_PUBLIC_VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY"], whenMissing: "push notifications are off" },
+  { name: "SMS login codes (customer app)", level: "optional", vars: ["SMS_PROVIDER"], whenMissing: "customers cannot log in to the customer app (My bookings); the owner app and booking pages are not affected" },
+  { name: "Android app links (assetlinks.json)", level: "optional", vars: ["ANDROID_APPS"], whenMissing: "the Play Store apps show a browser address bar instead of opening full screen" },
   { name: "Cloudflare R2 (media)", level: "optional", vars: ["R2_ENDPOINT", "R2_BUCKET", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_PUBLIC_BASE_URL"], whenMissing: "video uploads are off and pictures stay in the database" },
 ];
 
@@ -53,6 +55,10 @@ export function checkEnv(): EnvReport {
   }
   const secret = process.env.AUTH_SECRET;
   if (secret && secret.length < 32) report.warnings.push("AUTH_SECRET is shorter than 32 characters; use a long random value");
+  const sms = (process.env.SMS_PROVIDER || "").toLowerCase();
+  if (sms && sms !== "msg91" && sms !== "console") report.errors.push(`SMS_PROVIDER=${sms} is not supported (use msg91)`);
+  if (sms === "console" && process.env.NODE_ENV === "production") report.errors.push("SMS_PROVIDER=console prints login codes in the log; it is for local testing only");
+  if (sms === "msg91" && (!isSet("MSG91_AUTH_KEY") || !isSet("MSG91_TEMPLATE_ID"))) report.warnings.push("SMS_PROVIDER=msg91 needs MSG91_AUTH_KEY and MSG91_TEMPLATE_ID, or no code can be sent");
   if (process.env.PUSH_ALLOW_ANY_HOST === "1" && process.env.NODE_ENV === "production") report.errors.push("PUSH_ALLOW_ANY_HOST=1 is for local testing only; remove it in production");
   return report;
 }
