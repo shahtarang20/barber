@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { KeyRound, Smartphone } from "lucide-react";
+import { CircleAlert, MessageSquareText, Smartphone } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 
 export async function customerCall<T>(url: string, init?: RequestInit): Promise<T> {
@@ -27,7 +27,7 @@ function Box({ embedded, children, className, onSubmit }: { embedded: boolean; c
  * `embedded`: used INSIDE another form (the booking form). A <form> may not contain a <form>, so there it is plain boxes with buttons
  * and the Enter key, and nothing here can submit the outer form by accident.
  */
-export function CustomerLogin({ onDone, embedded = false, dark = false }: { onDone: () => void; embedded?: boolean; dark?: boolean }) {
+export function CustomerLogin({ onDone, embedded = false, ios = false }: { onDone: () => void; embedded?: boolean; ios?: boolean }) {
   const { t } = useTranslation();
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -67,44 +67,39 @@ export function CustomerLogin({ onDone, embedded = false, dark = false }: { onDo
     } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   };
 
-  if (dark) {
-    const field = "h-14 w-full rounded-xl border border-white/10 bg-black/35 px-4 text-lg text-[#f5ecd9] placeholder:text-[#f5ecd9]/30 focus:border-[#d4af6a]/55 focus:outline-none focus:ring-2 focus:ring-[#d4af6a]/25";
-    const goldBtn = "ex-gold-btn flex h-13 min-h-[52px] w-full items-center justify-center rounded-xl text-[15px] font-bold transition disabled:cursor-not-allowed disabled:opacity-45";
+  if (ios) {
+    const err = error && <p role="alert" className="ix-red flex items-start gap-1.5 px-1 text-[14px] leading-snug"><CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />{error}</p>;
     return (
-      <section className="ex-glass ex-rise rounded-3xl p-6 shadow-[0_30px_60px_-30px_rgba(0,0,0,.9)]">
-        <span className="flex size-12 items-center justify-center rounded-full border border-[#d4af6a]/35 bg-[#d4af6a]/10 text-[#d4af6a]">{sent ? <KeyRound className="size-5" aria-hidden /> : <Smartphone className="size-5" aria-hidden />}</span>
-        <h2 className="ex-serif mt-4 text-2xl font-bold">{t("exLoginTitle")}</h2>
+      <section className="ix-rise pt-4">
+        <div className="mb-6 text-center">
+          <span className="ix-fill ix-blue mx-auto flex size-[72px] items-center justify-center rounded-[22px]">{sent ? <MessageSquareText className="size-9" aria-hidden /> : <Smartphone className="size-9" aria-hidden />}</span>
+          <h2 className="mt-4 text-[24px] font-bold tracking-tight">{t("exLoginTitle")}</h2>
+          <p className="ix-l2 mx-auto mt-1 max-w-[19rem] text-[15px] leading-snug">{sent ? t("exCodeSent").replace("{phone}", phone) : t("exLoginSub")}</p>
+        </div>
         {!sent ? (
-          <Box embedded={embedded} onSubmit={send} className="mt-2 space-y-4">
-            <p className="text-sm leading-relaxed text-[#f5ecd9]/60">{t("exLoginSub")}</p>
-            <div className="space-y-2">
-              <label htmlFor="cx-phone" className="text-xs font-semibold text-[#f5ecd9]/60">{t("exMobile")}</label>
-              <div className="flex gap-2">
-                <span className="flex h-14 items-center rounded-xl border border-white/10 bg-black/35 px-3.5 text-lg text-[#f5ecd9]/70">+91</span>
-                <input id="cx-phone" type="tel" inputMode="numeric" autoComplete="tel" maxLength={20} value={phone} onChange={(e) => setPhone(e.target.value)} onKeyDown={enter(() => send())} placeholder="98765 43210" required className={field} />
-              </div>
+          <Box embedded={embedded} onSubmit={send} className="space-y-3">
+            <label htmlFor="cx-phone" className="sr-only">{t("exMobile")}</label>
+            <div className="ix-card flex min-h-[56px] items-center gap-3 px-4">
+              <span className="text-[17px] font-medium">+91</span><span aria-hidden className="ix-hair !h-6 !w-[0.5px]" />
+              <input id="cx-phone" type="tel" inputMode="numeric" autoComplete="tel" maxLength={20} value={phone} onChange={(e) => setPhone(e.target.value)} onKeyDown={enter(() => send())} placeholder="98765 43210" required className="h-[56px] min-w-0 flex-1 bg-transparent text-[19px] outline-none placeholder:text-[var(--ix-l3)]" />
             </div>
-            {error && <p role="alert" className="rounded-lg border border-red-400/25 bg-red-500/10 px-3 py-2 text-sm text-red-200">{error}</p>}
-            <button type={embedded ? "button" : "submit"} onClick={embedded ? () => send() : undefined} className={goldBtn} disabled={busy || phone.replace(/\D/g, "").length < 10}>{busy ? t("exSending") : t("exSendCode")}</button>
+            {err}
+            <button type={embedded ? "button" : "submit"} onClick={embedded ? () => send() : undefined} className="ix-btn ix-press" disabled={busy || phone.replace(/\D/g, "").length < 10}>{busy ? t("exSending") : t("exSendCode")}</button>
           </Box>
         ) : (
-          <Box embedded={embedded} onSubmit={verify} className="mt-2 space-y-4">
-            <p className="text-sm leading-relaxed text-[#f5ecd9]/60">{t("exCodeSent").replace("{phone}", phone)}</p>
-            <div className="space-y-2">
-              <label htmlFor="cx-code" className="text-xs font-semibold text-[#f5ecd9]/60">{t("exCode")}</label>
-              <input id="cx-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} onKeyDown={enter(() => verify())} className={`${field} h-16 text-center text-3xl font-semibold tracking-[0.55em]`} required autoFocus />
+          <Box embedded={embedded} onSubmit={verify} className="space-y-3">
+            <label htmlFor="cx-code" className="sr-only">{t("exCode")}</label>
+            <div className="ix-card px-4">
+              <input id="cx-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} onKeyDown={enter(() => verify())} placeholder="••••••" className="h-[64px] w-full bg-transparent text-center text-[32px] font-semibold tracking-[0.5em] outline-none placeholder:text-[var(--ix-l3)]" required autoFocus />
             </div>
-            <div className="space-y-2">
-              <label htmlFor="cx-name" className="text-xs font-semibold text-[#f5ecd9]/60">{t("exNameOptional")}</label>
-              <input id="cx-name" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={enter(() => verify())} className={field} />
+            <div className="ix-card flex min-h-[52px] items-center px-4">
+              <input id="cx-name" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} onKeyDown={enter(() => verify())} placeholder={t("exNameOptional")} aria-label={t("exNameOptional")} className="h-[52px] w-full bg-transparent text-[17px] outline-none placeholder:text-[var(--ix-l3)]" />
             </div>
-            {error && <p role="alert" className="rounded-lg border border-red-400/25 bg-red-500/10 px-3 py-2 text-sm text-red-200">{error}</p>}
-            <button type={embedded ? "button" : "submit"} onClick={embedded ? () => verify() : undefined} className={goldBtn} disabled={busy || code.length !== 6}>{busy ? t("exVerifying") : t("exVerify")}</button>
-            <div className="flex flex-wrap justify-between gap-2 text-sm">
-              <button type="button" className="text-[#e6c682] underline-offset-4 hover:underline disabled:text-[#f5ecd9]/35 disabled:no-underline" disabled={wait > 0 || busy} onClick={() => send()}>
-                {wait > 0 ? t("exResendIn").replace("{s}", String(wait)) : t("exResend")}
-              </button>
-              <button type="button" className="text-[#f5ecd9]/60 underline-offset-4 hover:underline" onClick={() => { setSent(false); setError(""); }}>{t("exChangeNumber")}</button>
+            {err}
+            <button type={embedded ? "button" : "submit"} onClick={embedded ? () => verify() : undefined} className="ix-btn ix-press" disabled={busy || code.length !== 6}>{busy ? t("exVerifying") : t("exVerify")}</button>
+            <div className="flex items-center justify-between px-1 text-[15px]">
+              <button type="button" className="ix-blue ix-press disabled:opacity-40" disabled={wait > 0 || busy} onClick={() => send()}>{wait > 0 ? t("exResendIn").replace("{s}", String(wait)) : t("exResend")}</button>
+              <button type="button" className="ix-blue ix-press" onClick={() => { setSent(false); setError(""); }}>{t("exChangeNumber")}</button>
             </div>
           </Box>
         )}

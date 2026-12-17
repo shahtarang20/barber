@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 import { CatalogueSettings } from "@/models/CatalogueSettings";
 import { BarberService } from "@/models/BarberService";
 import { User } from "@/models/User";
+import { PayoutAccount } from "@/models/PayoutAccount";
+import { paymentsConfigured } from "@/lib/razorpay";
 import { Shop } from "@/models/Shop";
 import { distanceMetres, type LatLng } from "@/lib/geo";
 
@@ -22,6 +24,8 @@ export interface NearbyItem {
   distanceM: number | null;
   /** Lowest published price in the catalogue, if the owner has priced services. */
   fromPrice: number | null;
+  /** The customer can pay for a booking here online (the same rule that shows "Pay online" on the booking page). */
+  onlinePay: boolean;
 }
 
 /** How many candidates are looked at before the name search and the page are applied. */
@@ -78,7 +82,7 @@ export async function findNearby(opts: { at: LatLng | null; radiusKm: number; q:
     const item: NearbyItem = {
       type: c.ownerType, slug: e.slug, name: e.name, href: `/${c.ownerType === "SHOP" ? "s" : "b"}/${e.slug}`,
       area: c.area || "", address: c.address || "", logoUrl: c.logoUrl || "", intro: c.intro || "", brandColor: c.brandColor || "",
-      lat, lng, distanceM, fromPrice: null,
+      lat, lng, distanceM, fromPrice: null, onlinePay: false,
     };
     return [{ item, ownerId: c.ownerId }];
   });
@@ -96,6 +100,14 @@ export async function findNearby(opts: { at: LatLng | null; radiusKm: number; q:
     ]);
     const min = new Map<string, number>(prices.map((p: { _id: { t: string; o: mongoose.Types.ObjectId }; min: number }) => [`${p._id.t}:${p._id.o}`, p.min]));
     for (const r of pageRows) r.item.fromPrice = min.get(`${r.item.type}:${r.ownerId}`) ?? null;
+
+    // The "Pay online" mark: one lookup for the whole page, never one per shop.
+    if (paymentsConfigured()) {
+      const accounts = await PayoutAccount.find({ ownerId: { $in: pageRows.map((r) => r.ownerId) }, status: "ACTIVE", acceptOnline: true, razorpayAccountId: { $exists: true, $ne: "" } })
+        .select("ownerType ownerId").lean<{ ownerType: string; ownerId: mongoose.Types.ObjectId }[]>();
+      const online = new Set(accounts.map((a) => `${a.ownerType}:${a.ownerId}`));
+      for (const r of pageRows) r.item.onlinePay = online.has(`${r.item.type}:${r.ownerId}`);
+    }
   }
   return { items: pageRows.map((r) => r.item), hasMore };
 }

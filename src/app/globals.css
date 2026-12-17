@@ -160,19 +160,42 @@ html:not(.hydrated) select {
 }
 
 
-/* Customer app (/explore): midnight + gold look, matching the booking pages. */
-.ex-serif { font-family: var(--ex-serif), Georgia, "Times New Roman", serif; letter-spacing: -0.01em; }
-.ex-gold-text { background: linear-gradient(120deg, #f3dfb0 0%, #d4af6a 45%, #b88a3e 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.ex-gold-btn { background: linear-gradient(135deg, #f1d9a0 0%, #d4af6a 50%, #b8893c 100%); color: #1a1208; box-shadow: 0 8px 24px -10px rgba(212,175,106,.55), inset 0 1px 0 rgba(255,255,255,.35); }
-.ex-gold-btn:hover { filter: brightness(1.06); }
-.ex-gold-btn:active { transform: translateY(1px); }
-.ex-glass { background: linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.025)); border: 1px solid rgba(255,255,255,.09); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-.ex-noscroll { scrollbar-width: none; }
-.ex-noscroll::-webkit-scrollbar { display: none; }
-@keyframes ex-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.ex-rise { animation: ex-rise .5s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes ex-shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
-.ex-skel { background: linear-gradient(90deg, rgba(255,255,255,.04) 25%, rgba(255,255,255,.1) 50%, rgba(255,255,255,.04) 75%); background-size: 200% 100%; animation: ex-shimmer 1.4s linear infinite; }
-@keyframes ex-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(212,175,106,.45); } 50% { box-shadow: 0 0 0 8px rgba(212,175,106,0); } }
-.ex-pulse { animation: ex-pulse 2.2s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) { .ex-rise, .ex-skel, .ex-pulse { animation: none; } }
+/* Customer app (/explore): an iOS-style system. Neutral greys, one blue accent, system font, light and dark follow the phone. */
+.ix {
+  --ix-bg: #f2f2f7; --ix-card: #ffffff; --ix-label: #000000; --ix-l2: rgba(60,60,67,.62); --ix-l3: rgba(60,60,67,.32);
+  --ix-sep: rgba(60,60,67,.16); --ix-fill: rgba(118,118,128,.12); --ix-thumb: #ffffff; --ix-bar: rgba(249,249,249,.82);
+  --ix-blue: #007aff; --ix-green: #248a3d; --ix-red: #d70015; --ix-orange: #c93400;
+  background: var(--ix-bg); color: var(--ix-label);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-geist-sans), system-ui, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; font-feature-settings: "tnum" 1, "cv11" 1;
+}
+@media (prefers-color-scheme: dark) {
+  .ix { --ix-bg: #000000; --ix-card: #1c1c1e; --ix-label: #ffffff; --ix-l2: rgba(235,235,245,.62); --ix-l3: rgba(235,235,245,.3);
+    --ix-sep: rgba(84,84,88,.62); --ix-fill: rgba(118,118,128,.26); --ix-thumb: #636366; --ix-bar: rgba(22,22,24,.78);
+    --ix-blue: #0a84ff; --ix-green: #30d158; --ix-red: #ff453a; --ix-orange: #ff9f0a; }
+}
+.ix-card { background: var(--ix-card); border-radius: 20px; }
+.ix-l2 { color: var(--ix-l2); } .ix-l3 { color: var(--ix-l3); }
+.ix-blue { color: var(--ix-blue); } .ix-red { color: var(--ix-red); } .ix-green { color: var(--ix-green); } .ix-orange { color: var(--ix-orange); }
+.ix-fill { background: var(--ix-fill); }
+.ix-sep { border-color: var(--ix-sep); } .ix-hair { height: 0.5px; background: var(--ix-sep); }
+.ix-title { font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: -0.022em; }
+.ix-blur { background: var(--ix-bar); backdrop-filter: saturate(180%) blur(22px); -webkit-backdrop-filter: saturate(180%) blur(22px); }
+.ix-press { transition: transform .18s cubic-bezier(.2,.8,.2,1), opacity .18s; touch-action: manipulation; }
+.ix-press:active { transform: scale(.965); opacity: .86; }
+.ix-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; width: 100%; border-radius: 14px; background: var(--ix-blue); color: #fff; font-size: 17px; font-weight: 600; }
+.ix-btn:disabled { opacity: .4; }
+.ix-pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 18px; border-radius: 999px; background: var(--ix-blue); color: #fff; font-size: 15px; font-weight: 600; }
+.ix-pill-gray { background: var(--ix-fill); color: var(--ix-blue); }
+.ix-field { height: 44px; width: 100%; border-radius: 12px; background: var(--ix-fill); padding: 0 12px 0 40px; font-size: 17px; color: var(--ix-label); outline: none; }
+.ix-field::placeholder { color: var(--ix-l2); }
+.ix-field:focus-visible, .ix-press:focus-visible { outline: 2px solid var(--ix-blue); outline-offset: 2px; }
+.ix-seg { position: relative; display: flex; border-radius: 9px; background: var(--ix-fill); padding: 2px; }
+.ix-seg-thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; border-radius: 7px; background: var(--ix-thumb); box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); transition: transform .3s cubic-bezier(.3,1.25,.5,1); }
+.ix-seg button { position: relative; z-index: 1; flex: 1; min-height: 32px; font-size: 13px; font-weight: 600; transition: opacity .2s; }
+@keyframes ix-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.ix-rise { animation: ix-rise .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes ix-shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+.ix-skel { background: linear-gradient(90deg, var(--ix-fill) 25%, rgba(118,118,128,.22) 50%, var(--ix-fill) 75%); background-size: 200% 100%; animation: ix-shimmer 1.4s linear infinite; }
+.ix-noscroll { scrollbar-width: none; } .ix-noscroll::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) { .ix-rise, .ix-skel, .ix-press, .ix-seg-thumb { animation: none; transition: none; } }
